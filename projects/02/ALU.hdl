@@ -42,5 +42,34 @@ CHIP ALU {
         ng; // 1 if (out < 0),  0 otherwise
 
     PARTS:
-   // Put you code here:
+    // --- Preset x: zero then optionally negate ---
+    Mux16(a=x, b=false, sel=zx, out=x0);      // if zx: x = 0
+    Not16(in=x0, out=notx0);
+    Mux16(a=x0, b=notx0, sel=nx, out=xp);     // if nx: x = !x
+
+    // --- Preset y: zero then optionally negate ---
+    Mux16(a=y, b=false, sel=zy, out=y0);      // if zy: y = 0
+    Not16(in=y0, out=noty0);
+    Mux16(a=y0, b=noty0, sel=ny, out=yp);     // if ny: y = !y
+
+    // --- Compute function: add or and ---
+    Add16(a=xp, b=yp, out=addxy);
+    And16(a=xp, b=yp, out=andxy);
+    Mux16(a=andxy, b=addxy, sel=f, out=fout); // f=1 -> add, f=0 -> and
+
+    // --- Optionally negate the output ---
+    Not16(in=fout, out=notfout);
+    Mux16(a=fout, b=notfout, sel=no,
+          out=out,                            // ALU output
+          out[0..7]=outLow, out[8..15]=outHigh,
+          out[15]=msb);                       // sign bit
+
+    // --- zr: out == 0 ? ---
+    Or8Way(in=outLow, out=orLow);
+    Or8Way(in=outHigh, out=orHigh);
+    Or(a=orLow, b=orHigh, out=nonzero);
+    Not(in=nonzero, out=zr);
+
+    // --- ng: out < 0  <=>  MSB set ---
+    And(a=msb, b=true, out=ng);
 }

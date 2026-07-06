@@ -1,0 +1,9 @@
+PASS  projects/02/Add16.tst
+PASS  projects/02/ALU.tst
+PASS  projects/02/ALU-nostat.tst
+PASS  projects/02/FullAdder.tst
+PASS  projects/02/HalfAdder.tst
+PASS  projects/02/Inc16.tst
+PASS  projects/02/TwoComp16.tst
+-----------------------------------------------------------------------
+SUMMARY projects/02 : 7 passed, 0 failed
