@@ -1,0 +1,17 @@
+PASS  projects/01/And.tst
+PASS  projects/01/And16.tst
+PASS  projects/01/DMux.tst
+PASS  projects/01/DMux4Way.tst
+PASS  projects/01/DMux8Way.tst
+PASS  projects/01/Mux.tst
+PASS  projects/01/Mux16.tst
+PASS  projects/01/Mux4Way16.tst
+PASS  projects/01/Mux8Way16.tst
+PASS  projects/01/Not.tst
+PASS  projects/01/Not16.tst
+PASS  projects/01/Or.tst
+PASS  projects/01/Or16.tst
+PASS  projects/01/Or8Way.tst
+PASS  projects/01/Xor.tst
+-----------------------------------------------------------------------
+SUMMARY projects/01 : 15 passed, 0 failed
