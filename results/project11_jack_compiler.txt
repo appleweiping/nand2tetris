@@ -1,0 +1,10 @@
+=== Part A: compile all official P11 programs with OUR compiler ===
+OK    projects/11/Seven          -> 1 .vm file(s)
+OK    projects/11/ConvertToBin   -> 1 .vm file(s)
+OK    projects/11/Average        -> 1 .vm file(s)
+OK    projects/11/Pong           -> 4 .vm file(s)
+OK    projects/11/ComplexArrays  -> 1 .vm file(s)
+OK    projects/11/Square         -> 3 .vm file(s)
+
+=== Part B: run CompilerTest harness in the VMEmulator ===
+End of script - Comparison ended successfully

@@ -1,0 +1,39 @@
+// Project 11 — original compiler-verification class (not from www.nand2tetris.org).
+// File name: projects/11/CompilerTest/Point.jack
+//
+// A small class exercising field variables, a constructor, methods, a static
+// class variable, and object-to-object method calls. Used by CompilerTest to
+// prove OUR Jack compiler generates correct VM code headlessly.
+
+class Point {
+    field int x, y;            // instance fields
+    static int instances;      // class (static) variable
+
+    constructor Point new(int ax, int ay) {
+        let x = ax;
+        let y = ay;
+        let instances = instances + 1;
+        return this;
+    }
+
+    method int getX() { return x; }
+    method int getY() { return y; }
+
+    // Manhattan distance to another Point (exercises method call on argument
+    // object, plus Math library and unary minus).
+    method int manhattan(Point other) {
+        var int dx, dy;
+        let dx = x - other.getX();
+        let dy = y - other.getY();
+        if (dx < 0) { let dx = -dx; }
+        if (dy < 0) { let dy = -dy; }
+        return dx + dy;
+    }
+
+    function int count() { return instances; }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+}

@@ -1,0 +1,89 @@
+// Project 11 — original compiler-verification harness (not from www.nand2tetris.org).
+// File name: projects/11/CompilerTest/Main.jack
+//
+// Exercises the full Project-11 code-generation surface with OUR compiler and
+// pokes deterministic results into low RAM so they can be checked headlessly in
+// the VMEmulator (no screen/keyboard needed). See CompilerTest.tst / .cmp.
+//
+//   RAM[8000] = arithmetic  7*6 + (100-58)      expected 84
+//   RAM[8001] = operator precedence 2 + 3 * 4   expected 14   (Jack has none;
+//                                                              written as 2+(3*4))
+//   RAM[8002] = array sum a[0..4] = 0+10+20+30+40 expected 100
+//   RAM[8003] = while-loop factorial 5!         expected 120
+//   RAM[8004] = if/else + boolean logic result  expected 1
+//   RAM[8005] = Point.manhattan((1,2),(4,6))    expected 7
+//   RAM[8006] = static Point.count()            expected 2
+//   RAM[8007] = String length of "Hi!"          expected 3
+//   RAM[8008] = bitwise 12 & 10, 12 | 10        expected (8<<4)|14 = 142
+//   RAM[8009] = nested method/function calls    expected 25
+
+class Main {
+
+    function void main() {
+        var Array a;
+        var int i, sum, fact, bits;
+        var Point p, q;
+        var String s;
+
+        // --- arithmetic ---
+        do Memory.poke(8000, (7 * 6) + (100 - 58));      // 42 + 42 = 84
+        do Memory.poke(8001, 2 + (3 * 4));               // 14
+
+        // --- array construction and indexed access ---
+        let a = Array.new(5);
+        let i = 0;
+        while (i < 5) {
+            let a[i] = i * 10;
+            let i = i + 1;
+        }
+        let sum = 0;
+        let i = 0;
+        while (i < 5) {
+            let sum = sum + a[i];
+            let i = i + 1;
+        }
+        do Memory.poke(8002, sum);                       // 100
+
+        // --- while-loop factorial ---
+        let fact = 1;
+        let i = 1;
+        while (~(i > 5)) {
+            let fact = fact * i;
+            let i = i + 1;
+        }
+        do Memory.poke(8003, fact);                      // 120
+
+        // --- if/else with boolean logic ---
+        if ((3 > 2) & ((1 = 1) | false)) {
+            do Memory.poke(8004, 1);
+        } else {
+            do Memory.poke(8004, 0);
+        }
+
+        // --- objects, fields, methods, static var ---
+        let p = Point.new(1, 2);
+        let q = Point.new(4, 6);
+        do Memory.poke(8005, p.manhattan(q));            // |1-4|+|2-6| = 3+4 = 7
+        do Memory.poke(8006, Point.count());             // 2 instances
+
+        // --- String library ---
+        let s = "Hi!";
+        do Memory.poke(8007, s.length());                // 3
+
+        // --- bitwise & / | via Jack (& and | are bitwise on ints) ---
+        let bits = ((12 & 10) * 16) + (12 | 10);         // (8*16)+14 = 142
+        do Memory.poke(8008, bits);
+
+        // --- nested calls: square(add(2,3)) = 25 ---
+        do Memory.poke(8009, Main.square(Main.add(2, 3)));
+
+        do p.dispose();
+        do q.dispose();
+        do a.dispose();
+        do s.dispose();
+        return;
+    }
+
+    function int add(int x, int y) { return x + y; }
+    function int square(int n)     { return n * n; }
+}
