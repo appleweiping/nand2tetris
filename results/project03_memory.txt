@@ -1,0 +1,10 @@
+PASS  projects/03/a/Bit.tst
+PASS  projects/03/a/PC.tst
+PASS  projects/03/a/RAM64.tst
+PASS  projects/03/a/RAM8.tst
+PASS  projects/03/a/Register.tst
+PASS  projects/03/b/RAM16K.tst
+PASS  projects/03/b/RAM4K.tst
+PASS  projects/03/b/RAM512.tst
+-----------------------------------------------------------------------
+SUMMARY projects/03 : 8 passed, 0 failed
