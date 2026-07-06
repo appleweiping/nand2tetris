@@ -2,33 +2,15 @@
 // and the book "The Elements of Computing Systems"
 // by Nisan and Schocken, MIT Press.
 // Authors: José Pedro, Martim Rosado and Ricarte Ribeiro
-// For the Arquitetura de Computadores II course on
-// Afterschool
+// For the Arquitetura de Computadores II course on Afterschool.
 // File name: projects/05/CPUEn.hdl
 
 /**
- * The Hack CPU (Central Processing unit), consisting of an ALU,
- * two registers named A and D, and a program counter named PC.
- * The CPU is designed to fetch and execute instructions written in 
- * the Hack machine language. In particular, functions as follows:
- * Executes the inputted instruction according to the Hack machine 
- * language specification. The D and A in the language specification
- * refer to CPU-resident registers, while M refers to the external
- * memory location addressed by A, i.e. to Memory[A]. The inM input 
- * holds the value of this location. If the current instruction needs 
- * to write a value to M, the value is placed in outM, the address 
- * of the target location is placed in the addressM output, and the 
- * writeM control bit is asserted. (When writeM==0, any value may 
- * appear in outM). The outM and writeM outputs are combinational: 
- * they are affected instantaneously by the execution of the current 
- * instruction. The addressM and pc outputs are clocked: although they 
- * are affected by the execution of the current instruction, they commit 
- * to their new values only in the next time step. If enable==1 then the
- * processor functions as before. If enable==0, then the processor should
- * not change neither its internal state (registers and PC) nor its outputs
- * regardless of the passage of time or change in inputs. If reset==1 then the 
- * CPU jumps to address 0 (i.e. pc is set to 0 in next time step) rather 
- * than to the address resulting from executing the current instruction. 
+ * The Hack CPU with an extra 'enable' input. When enable==1 it behaves exactly
+ * like the standard Hack CPU. When enable==0 the processor freezes: neither its
+ * internal state (A, D, PC) nor its outputs change, regardless of the passage
+ * of time or changes in the inputs (writeM is forced to 0). reset==1 restarts
+ * the program (pc <- 0 next cycle) when enabled.
  */
 
 CHIP CPUEn {
@@ -46,4 +28,48 @@ CHIP CPUEn {
         pc[15];          // address of next instruction
 
     PARTS:
+    Not(in=instruction[15], out=isA);
+
+    // A register (gated by enable).
+    Mux16(a=aluOut, b=instruction, sel=isA, out=aRegIn);
+    And(a=instruction[15], b=instruction[5], out=cLoadA);
+    Or(a=isA, b=cLoadA, out=loadAraw);
+    And(a=loadAraw, b=enable, out=loadA);           // freeze when disabled
+    ARegister(in=aRegIn, load=loadA, out=aReg, out[0..14]=addressM);
+
+    Mux16(a=aReg, b=inM, sel=instruction[12], out=aOrM);
+
+    // D register (gated by enable).
+    And(a=instruction[15], b=instruction[4], out=loadDraw);
+    And(a=loadDraw, b=enable, out=loadD);
+    DRegister(in=aluOut, load=loadD, out=dReg);
+
+    ALU(x=dReg, y=aOrM,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluOut, out=outM,
+        zr=zr, ng=ng);
+
+    // writeM: only when enabled and the C-instruction targets M.
+    And(a=instruction[15], b=instruction[3], out=writeMraw);
+    And(a=writeMraw, b=enable, out=writeM);
+
+    // Jump logic.
+    Not(in=ng, out=notNg);
+    Not(in=zr, out=notZr);
+    And(a=notNg, b=notZr, out=pos);
+    And(a=instruction[2], b=ng, out=jltTaken);
+    And(a=instruction[1], b=zr, out=jeqTaken);
+    And(a=instruction[0], b=pos, out=jgtTaken);
+    Or(a=jltTaken, b=jeqTaken, out=jle);
+    Or(a=jle, b=jgtTaken, out=jumpCond);
+    And(a=instruction[15], b=jumpCond, out=doJumpRaw);
+    And(a=doJumpRaw, b=enable, out=doJump);
+
+    // Program counter: freeze inc when disabled; reset still allowed only when
+    // enabled (a disabled CPU changes nothing at all).
+    And(a=enable, b=true, out=incEn);               // inc only while enabled
+    And(a=reset, b=enable, out=resetEn);
+    PC(in=aReg, load=doJump, inc=incEn, reset=resetEn, out[0..14]=pc);
 }

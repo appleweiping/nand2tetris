@@ -23,7 +23,26 @@ while IFS= read -r tst; do
   if [ "$WITH_VME" != "--with-vme" ] && echo "$b" | grep -qiE 'VME\.tst$'; then
     continue
   fi
-  # Skip *-external and *Hidden internal harness scripts that need hidden .cmp not shipped.
+  # Skip interactive scripts: they either have no compare-to, or spin waiting
+  # for real keyboard input (an unbounded `repeat { }` or a keyboard `while`
+  # loop) and therefore cannot be verified headlessly. These are meant to be
+  # run by hand in the GUI simulator.
+  bodyt="$(grep -viE '^[[:space:]]*//' "$tst" || true)"
+  if ! echo "$bodyt" | grep -qiE 'compare-to'; then
+    printf 'SKIP  %s  (interactive: no compare-to)\n' "${tst#$ROOT/}"
+    continue
+  fi
+  # Unbounded `repeat {` (no iteration count) = infinite manual loop. A bounded
+  # `repeat 1000000 { ... }` is fine and must NOT be skipped.
+  if echo "$bodyt" | grep -qiE 'repeat[[:space:]]*\{'; then
+    printf 'SKIP  %s  (interactive: manual keyboard test)\n' "${tst#$ROOT/}"
+    continue
+  fi
+  # Keyboard-wait `while out <> ...` loops also block headless runs.
+  if echo "$bodyt" | grep -qiE 'while[[:space:]]+out'; then
+    printf 'SKIP  %s  (interactive: keyboard wait loop)\n' "${tst#$ROOT/}"
+    continue
+  fi
   out="$(bash "$ROOT/scripts/run_tst.sh" "$tst" 2>&1)"
   if echo "$out" | grep -qiE 'ended successfully'; then
     printf 'PASS  %s\n' "${tst#$ROOT/}"

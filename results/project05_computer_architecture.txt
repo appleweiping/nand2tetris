@@ -1,0 +1,14 @@
+PASS  projects/05/Computer-Add.tst
+PASS  projects/05/ComputerAdd-external.tst
+PASS  projects/05/Computer-Max.tst
+PASS  projects/05/ComputerMax-external.tst
+PASS  projects/05/Computer-Rect.tst
+PASS  projects/05/ComputerRect-external.tst
+PASS  projects/05/CPU.tst
+PASS  projects/05/CPUEn.tst
+PASS  projects/05/CPU-external.tst
+SKIP  projects/05/Memory.tst  (interactive: keyboard wait loop)
+PASS  projects/05/Memory-auto.tst
+PASS  projects/05/MemoryHidden.tst
+-----------------------------------------------------------------------
+SUMMARY projects/05 : 11 passed, 0 failed

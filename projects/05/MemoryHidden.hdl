@@ -35,6 +35,19 @@ CHIP MemoryHidden {
     OUT out[16];
 
     PARTS:
-	// Put your code here:
+    // Standard Memory address decoding (RAM16K + Screen + Keyboard).
+    DMux(in=load, sel=address[14], a=loadRAM, b=loadIO);
+    RAM16K(in=in, load=loadRAM, address=address[0..13], out=ramOut);
 
+    Not(in=address[13], out=notA13);
+    And(a=loadIO, b=notA13, out=loadScreen);
+    Screen(in=in, load=loadScreen, address=address[0..12], out=screenOut);
+
+    Keyboard(out=kbdOut);
+
+    Mux16(a=screenOut, b=kbdOut, sel=address[13], out=ioOut);
+    Mux16(a=ramOut, b=ioOut, sel=address[14], out=memOut);
+
+    // hide==1 -> force the output to 0; hide==0 -> normal memory output.
+    Mux16(a=memOut, b=false, sel=hide, out=out);
 }

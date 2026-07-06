@@ -1,0 +1,15 @@
+PASS  projects/04/adder/Adder.tst
+PASS  projects/04/array/Array.tst
+PASS  projects/04/arrayevenorodd/ArrayEvenOrOdd.tst
+PASS  projects/04/fill/Fill.tst
+SKIP  projects/04/fill/FillManual.tst  (interactive: no compare-to)
+PASS  projects/04/fillblack/FillBlack.tst
+PASS  projects/04/fillupanddown/FillUpAndDown.tst
+PASS  projects/04/keyboardtomemory/KeyboardToMemory.tst
+PASS  projects/04/mult/Mult.tst
+PASS  projects/04/numberspressed/NumbersPressed.tst
+PASS  projects/04/numberstomemory/NumbersToMemory.tst
+PASS  projects/04/rect/Rect.tst
+PASS  projects/04/thinrect/ThinRect.tst
+-----------------------------------------------------------------------
+SUMMARY projects/04 : 12 passed, 0 failed
