@@ -1,0 +1,14 @@
+=== Project 07 (stack arithmetic + memory access) ===
+PASS  projects/07/MemoryAccess/BasicTest/BasicTest.tst
+PASS  projects/07/MemoryAccess/PointerTest/PointerTest.tst
+PASS  projects/07/MemoryAccess/StaticTest/StaticTest.tst
+PASS  projects/07/StackArithmetic/SimpleAdd/SimpleAdd.tst
+PASS  projects/07/StackArithmetic/StackTest/StackTest.tst
+
+=== Project 08 (program flow + function calls) ===
+PASS  projects/08/FunctionCalls/FibonacciElement/FibonacciElement.tst
+PASS  projects/08/FunctionCalls/NestedCall/NestedCall.tst
+PASS  projects/08/FunctionCalls/SimpleFunction/SimpleFunction.tst
+PASS  projects/08/FunctionCalls/StaticsTest/StaticsTest.tst
+PASS  projects/08/ProgramFlow/BasicLoop/BasicLoop.tst
+PASS  projects/08/ProgramFlow/FibonacciSeries/FibonacciSeries.tst

@@ -22,3 +22,7 @@ Thumbs.db
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Generated assembly from the VM translator (rebuild with vm_translator.py)
+projects/07/**/*.asm
+projects/08/**/*.asm
