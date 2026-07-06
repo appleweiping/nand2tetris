@@ -1,0 +1,45 @@
+// Project 9 — an original Jack program (not part of www.nand2tetris.org).
+// File name: projects/09/PrimeSieve/Main.jack
+
+/**
+ * Prime Sieve explorer.
+ *
+ * Asks the user for an upper limit, runs a Sieve of Eratosthenes, prints all
+ * primes up to that limit, draws a prime grid on the screen, and then lets the
+ * user query whether individual numbers are prime. Enter 0 to quit the query
+ * loop. Exercises Keyboard, Output, Screen, Math, String and object lifecycle.
+ */
+class Main {
+    function void main() {
+        var Sieve sieve;
+        var int limit, query;
+
+        do Output.printString("=== Sieve of Eratosthenes ===");
+        do Output.println();
+        let limit = Keyboard.readInt("Compute primes up to: ");
+        if (limit < 2) { let limit = 2; }
+        if (limit > 250) { let limit = 250; }   // keep the grid on-screen
+
+        let sieve = Sieve.new(limit);
+        do sieve.printPrimes();
+        do sieve.draw();
+
+        // Interactive primality queries.
+        let query = Keyboard.readInt("Test a number (0 to quit): ");
+        while (~(query = 0)) {
+            do Output.printInt(query);
+            if (sieve.isPrime(query)) {
+                do Output.printString(" is prime.");
+            } else {
+                do Output.printString(" is not prime.");
+            }
+            do Output.println();
+            let query = Keyboard.readInt("Test a number (0 to quit): ");
+        }
+
+        do sieve.dispose();
+        do Output.printString("Bye!");
+        do Output.println();
+        return;
+    }
+}

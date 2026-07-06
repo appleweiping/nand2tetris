@@ -1,0 +1,34 @@
+// Project 9 — non-interactive verification harness (original, not from
+// www.nand2tetris.org). File name: projects/09/PrimeSieve/SieveTest.jack
+//
+// Runs the Sieve on a fixed limit and pokes measurable results into low RAM so
+// the algorithm can be checked headlessly in the VMEmulator (no keyboard/screen
+// needed). See SieveTest.tst / SieveTest.cmp.
+//
+//   RAM[8000] = number of primes up to 100         (expected 25)
+//   RAM[8001] = isPrime(97)  ? 1 : 0               (expected 1)
+//   RAM[8002] = isPrime(91)  ? 1 : 0               (91 = 7*13, expected 0)
+//   RAM[8003] = isPrime(2)   ? 1 : 0               (expected 1)
+//   RAM[8004] = isPrime(1)   ? 1 : 0               (expected 0)
+
+class SieveTest {
+    function void main() {
+        var Sieve s;
+        let s = Sieve.new(100);
+
+        do Memory.poke(8000, s.getCount());
+        do SieveTest.pokeBool(8001, s.isPrime(97));
+        do SieveTest.pokeBool(8002, s.isPrime(91));
+        do SieveTest.pokeBool(8003, s.isPrime(2));
+        do SieveTest.pokeBool(8004, s.isPrime(1));
+
+        do s.dispose();
+        return;
+    }
+
+    function void pokeBool(int addr, boolean b) {
+        if (b) { do Memory.poke(addr, 1); }
+        else   { do Memory.poke(addr, 0); }
+        return;
+    }
+}

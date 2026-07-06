@@ -1,0 +1,7 @@
+>> compiling PrimeSieve/*.jack ...
+>> running SieveTest.tst in the VMEmulator ...
+End of script - Comparison ended successfully
+
+PrimeSieve: original Jack app (Main+Sieve). SieveTest harness verified via
+the official VMEmulator: RAM[8000..8004]=25,1,0,1,0 (25 primes<=100; 97 prime;
+91 composite; 2 prime; 1 not prime). Comparison ended successfully.

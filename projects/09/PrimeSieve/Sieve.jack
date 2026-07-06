@@ -1,0 +1,127 @@
+// Project 9 — an original Jack program (not part of www.nand2tetris.org).
+// File name: projects/09/PrimeSieve/Sieve.jack
+
+/**
+ * Sieve of Eratosthenes over the integers 2..limit.
+ *
+ * Stores a boolean-ish flag per number in an Array (0 = prime, 1 = composite)
+ * and exposes queries plus a screen visualisation. Demonstrates object
+ * construction/disposal, arrays, Math, and the Screen OS services.
+ */
+class Sieve {
+    field int limit;        // highest number considered (inclusive)
+    field Array composite;  // composite[k] = 1 if k is composite, else 0
+    field int count;        // number of primes found
+
+    /** Builds a sieve for 2..limit and runs it immediately. */
+    constructor Sieve new(int max) {
+        let limit = max;
+        let composite = Array.new(limit + 1);
+        do run();
+        return this;
+    }
+
+    /** Runs the classic sieve, marking multiples of each prime as composite. */
+    method void run() {
+        var int i, j;
+        // Clear the flags (Array.new does not zero-initialise reliably).
+        let i = 0;
+        while (i < (limit + 1)) {
+            let composite[i] = 0;
+            let i = i + 1;
+        }
+        // 0 and 1 are not prime.
+        let composite[0] = 1;
+        if (limit > 0) { let composite[1] = 1; }
+
+        let i = 2;
+        while ((i * i) < (limit + 1)) {
+            if (composite[i] = 0) {          // i is prime -> strike its multiples
+                let j = i * i;
+                while (j < (limit + 1)) {
+                    let composite[j] = 1;
+                    let j = j + i;
+                }
+            }
+            let i = i + 1;
+        }
+
+        // Count the primes.
+        let count = 0;
+        let i = 2;
+        while (i < (limit + 1)) {
+            if (composite[i] = 0) { let count = count + 1; }
+            let i = i + 1;
+        }
+        return;
+    }
+
+    method int getCount() { return count; }
+
+    method boolean isPrime(int n) {
+        if (n < 2) { return false; }
+        if (n > limit) { return false; }
+        return (composite[n] = 0);
+    }
+
+    /** Prints every prime up to the limit, wrapping the output lines. */
+    method void printPrimes() {
+        var int i, perLine;
+        do Output.printString("Primes up to ");
+        do Output.printInt(limit);
+        do Output.printString(":");
+        do Output.println();
+        let perLine = 0;
+        let i = 2;
+        while (i < (limit + 1)) {
+            if (composite[i] = 0) {
+                do Output.printInt(i);
+                do Output.printString(" ");
+                let perLine = perLine + 1;
+                if (perLine = 10) {
+                    do Output.println();
+                    let perLine = 0;
+                }
+            }
+            let i = i + 1;
+        }
+        do Output.println();
+        do Output.printString("Found ");
+        do Output.printInt(count);
+        do Output.printString(" primes.");
+        do Output.println();
+        return;
+    }
+
+    /**
+     * Draws a grid on the screen: one filled square per number, black for a
+     * prime and empty for a composite, laid out in rows of 16.
+     */
+    method void draw() {
+        var int i, cell, x, y, col, row;
+        let cell = 10;          // pixel size of each grid cell
+        let i = 2;
+        while (i < (limit + 1)) {
+            let col = (i - 2) - (((i - 2) / 16) * 16);   // (i-2) mod 16
+            let row = (i - 2) / 16;
+            let x = 20 + (col * cell);
+            let y = 40 + (row * cell);
+            if (composite[i] = 0) {
+                do Screen.setColor(true);
+                do Screen.drawRectangle(x, y, x + (cell - 2), y + (cell - 2));
+            } else {
+                do Screen.setColor(true);
+                do Screen.drawRectangle(x + 3, y + 3, x + 4, y + 4); // small dot
+            }
+            let i = i + 1;
+        }
+        return;
+    }
+
+    /** Frees the array backing this sieve. */
+    method void dispose() {
+        do composite.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+}
