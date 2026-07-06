@@ -1,0 +1,16 @@
+PASS  ArrayTest/MainT.xml (tokens)
+PASS  ArrayTest/Main.xml (parse tree)
+PASS  ExpressionLessSquare/MainT.xml (tokens)
+PASS  ExpressionLessSquare/Main.xml (parse tree)
+PASS  ExpressionLessSquare/SquareT.xml (tokens)
+PASS  ExpressionLessSquare/Square.xml (parse tree)
+PASS  ExpressionLessSquare/SquareGameT.xml (tokens)
+PASS  ExpressionLessSquare/SquareGame.xml (parse tree)
+PASS  Square/MainT.xml (tokens)
+PASS  Square/Main.xml (parse tree)
+PASS  Square/SquareT.xml (tokens)
+PASS  Square/Square.xml (parse tree)
+PASS  Square/SquareGameT.xml (tokens)
+PASS  Square/SquareGame.xml (parse tree)
+-----------------------------------------------------------------------
+SUMMARY projects/10 : 14 passed, 0 failed
