@@ -1,0 +1,23 @@
+cachedir: .pytest_cache
+rootdir: D:\Project\architecture\nand2tetris\assembler
+plugins: anyio-4.14.1, mpi-0.6, typeguard-4.5.2
+collecting ... collected 13 items
+
+test_assembler.py::test_a_instruction_constant PASSED                    [  7%]
+test_assembler.py::test_c_instruction_encodings PASSED                   [ 15%]
+test_assembler.py::test_dest_order_insensitive PASSED                    [ 23%]
+test_assembler.py::test_predefined_and_variables PASSED                  [ 30%]
+test_assembler.py::test_labels_resolve_to_rom_address PASSED             [ 38%]
+test_assembler.py::test_bad_comp_raises PASSED                           [ 46%]
+test_assembler.py::test_matches_official_assembler[Add] PASSED           [ 53%]
+test_assembler.py::test_matches_official_assembler[Max] PASSED           [ 61%]
+test_assembler.py::test_matches_official_assembler[MaxL] PASSED          [ 69%]
+test_assembler.py::test_matches_official_assembler[Rect] PASSED          [ 76%]
+test_assembler.py::test_matches_official_assembler[RectL] PASSED         [ 84%]
+test_assembler.py::test_matches_official_assembler[Pong] PASSED          [ 92%]
+test_assembler.py::test_matches_official_assembler[PongL] PASSED         [100%]
+
+============================= 13 passed in 4.92s ==============================
+
+All 7 Project-6 programs assemble byte-for-byte identically to the official
+Nand2Tetris Assembler (Add, Max, MaxL, Rect, RectL, Pong 27483 instrs, PongL).
