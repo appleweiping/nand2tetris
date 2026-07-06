@@ -9,39 +9,120 @@
  */
 class Math {
 
+    static Array twoToThe;      // twoToThe[j] == 2^j, for j = 0..15
+
     /** Initializes the library. */
     function void init() {
+        var int i, v;
+        let twoToThe = Array.new(16);
+        let i = 0;
+        let v = 1;
+        while (i < 16) {
+            let twoToThe[i] = v;
+            let v = v + v;          // 2^(i+1); the last (bit 15) wraps to -32768
+            let i = i + 1;
+        }
+        return;
+    }
+
+    /** Returns true iff the i-th bit of x is 1. */
+    function boolean bit(int x, int i) {
+        return ~((x & twoToThe[i]) = 0);
     }
 
     /** Returns the absolute value of x. */
     function int abs(int x) {
+        if (x < 0) {
+            return -x;
+        }
+        return x;
     }
 
-    /** Returns the product of x and y. 
-     *  When a Jack compiler detects the multiplication operator '*' in the 
-     *  program's code, it handles it by invoking this method. In other words,
-     *  the Jack expressions x*y and multiply(x,y) return the same value.
-     */
+    /** Returns the product of x and y.
+     *  Standard shift-and-add algorithm, O(number of bits). */
     function int multiply(int x, int y) {
+        var int sum, shiftedX, j;
+        let sum = 0;
+        let shiftedX = x;
+        let j = 0;
+        while (j < 16) {
+            if (Math.bit(y, j)) {
+                let sum = sum + shiftedX;
+            }
+            let shiftedX = shiftedX + shiftedX;
+            let j = j + 1;
+        }
+        return sum;
     }
 
-    /** Returns the integer part of x/y.
-     *  When a Jack compiler detects the multiplication operator '/' in the 
-     *  program's code, it handles it by invoking this method. In other words,
-     *  the Jack expressions x/y and divide(x,y) return the same value.
-     */
+    /** Returns the integer part of x/y. */
     function int divide(int x, int y) {
+        var int q, result;
+        var boolean neg;
+
+        if (y = 0) {
+            do Sys.error(3);        // Division by zero
+        }
+        // Work with absolute values; track sign separately.
+        let neg = ((x < 0) & (y > 0)) | ((x > 0) & (y < 0));
+        let x = Math.abs(x);
+        let y = Math.abs(y);
+
+        let result = Math.dividePos(x, y);
+        if (neg) {
+            return -result;
+        }
+        return result;
     }
 
-    /** Returns the integer part of the square root of x. */
+    /** Non-negative integer division x/y (x>=0, y>0), O(log x) recursion. */
+    function int dividePos(int x, int y) {
+        var int q;
+        // If y overflowed to negative (y*2 wrapped) or y > x, we're done.
+        if ((y > x) | (y < 0)) {
+            return 0;
+        }
+        let q = Math.dividePos(x, y + y);
+        if ((x - ((q + q) * y)) < y) {
+            return q + q;
+        }
+        return (q + q) + 1;
+    }
+
+    /** Returns the integer part of the square root of x.
+     *  Binary search: find y such that y^2 <= x < (y+1)^2. */
     function int sqrt(int x) {
+        var int y, j, approx, approxSq;
+        if (x < 0) {
+            do Sys.error(4);        // Cannot compute square root of a negative
+        }
+        let y = 0;
+        let j = 7;                  // (16/2) - 1
+        while (~(j < 0)) {
+            let approx = y + twoToThe[j];
+            let approxSq = approx * approx;
+            // approxSq>0 guards against 16-bit overflow of the product.
+            if ((~(approxSq > x)) & (approxSq > 0)) {
+                let y = approx;
+            }
+            let j = j - 1;
+        }
+        return y;
     }
 
     /** Returns the greater number. */
     function int max(int a, int b) {
+        if (a > b) {
+            return a;
+        }
+        return b;
     }
 
     /** Returns the smaller number. */
     function int min(int a, int b) {
+        if (a < b) {
+            return a;
+        }
+        return b;
     }
 }

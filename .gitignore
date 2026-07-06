@@ -27,7 +27,10 @@ __pycache__/
 projects/07/**/*.asm
 projects/08/**/*.asm
 
-# Compiled Jack output in project 9/11 (rebuild with the JackCompiler)
+# Compiled Jack output (rebuild with jack_compiler.py). The .jack sources and
+# the .tst/.cmp verification harnesses are tracked; the generated .vm is not.
 projects/09/**/*.vm
+projects/11/**/*.vm
+projects/12/**/*.vm
 # Copyrighted course PDF — do not redistribute
 projects/09/Jack OS API.pdf

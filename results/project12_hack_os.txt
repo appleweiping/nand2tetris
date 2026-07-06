@@ -1,0 +1,24 @@
+=== compiling all 8 OS classes with OUR compiler ===
+OK    Array.jack -> Array.vm
+OK    Memory.jack -> Memory.vm
+OK    Math.jack -> Math.vm
+OK    String.jack -> String.vm
+OK    Sys.jack -> Sys.vm
+OK    Screen.jack -> Screen.vm
+OK    Keyboard.jack -> Keyboard.vm
+OK    Output.jack -> Output.vm
+
+=== running automated OS tests (our full OS stack) in the VMEmulator ===
+PASS  projects/12/ArrayTest
+PASS  projects/12/MemoryTest
+PASS  projects/12/MathTest
+PASS  projects/12/StringVerify
+
+=== visual OS tests (compile-only; GUI screen comparison by hand) ===
+COMPILED  projects/12/StringTest/Main.jack
+COMPILED  projects/12/OutputTest/Main.jack
+COMPILED  projects/12/ScreenTest/Main.jack
+COMPILED  projects/12/KeyboardTest/Main.jack
+COMPILED  projects/12/SysTest/Main.jack
+-----------------------------------------------------------------------
+SUMMARY projects/12 : 4 passed, 0 failed (automated)

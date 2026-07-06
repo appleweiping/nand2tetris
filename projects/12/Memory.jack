@@ -7,28 +7,103 @@
  * This library provides two services: direct access to the computer's main
  * memory (RAM), and allocation and recycling of memory blocks. The Hack RAM
  * consists of 32,768 words, each holding a 16-bit binary number.
- */ 
+ *
+ * Heap: RAM[2048..16383]. Free blocks are kept on a singly linked free list.
+ * Each block on the free list stores its total length in block[-1] and a
+ * pointer to the next free block in block[0] (using the block's data field as
+ * the link). alloc() uses first-fit and splits blocks; deAlloc() prepends the
+ * freed block back onto the free list.
+ */
 class Memory {
+
+    static Array ram;         // overlays the whole RAM, so ram[i] == RAM[i]
+    static Array freeList;    // head of the free list
+    static int HEAP_BASE;
+    static int HEAP_END;
 
     /** Initializes the class. */
     function void init() {
+        let ram = 0;                 // Array based at address 0 => ram[i]=RAM[i]
+        let HEAP_BASE = 2048;
+        let HEAP_END = 16384;
+        let freeList = HEAP_BASE;
+        // A free block layout: [length][next][ ... data ... ].
+        // Store length at freeList[0] and next at freeList[1] to keep the
+        // header inside the block itself.
+        let freeList[0] = HEAP_END - HEAP_BASE;   // total size of the free segment
+        let freeList[1] = null;                    // no next block
+        return;
     }
 
     /** Returns the RAM value at the given address. */
     function int peek(int address) {
+        return ram[address];
     }
 
     /** Sets the RAM value at the given address to the given value. */
     function void poke(int address, int value) {
+        let ram[address] = value;
+        return;
     }
 
     /** Finds an available RAM block of the given size and returns
-     *  a reference to its base address. */
+     *  a reference to its base address. Uses first-fit. The returned
+     *  pointer p is the data area; p[-1] holds the allocated block size
+     *  (data words) so deAlloc can recover the full block. */
     function int alloc(int size) {
+        var Array block, prev, best;
+        var int need;
+
+        let need = size + 1;         // +1 word to store the block header (size)
+        let block = freeList;
+        let prev = null;
+
+        while (~(block = null)) {
+            if (~(block[0] < need)) {          // block big enough (block[0] >= need)
+                return Memory.allocFrom(block, prev, need, size);
+            }
+            let prev = block;
+            let block = block[1];
+        }
+        // Out of memory.
+        do Sys.error(6);
+        return 0;
+    }
+
+    /** Carves `need` words out of `block`, unlinks/splits as required, and
+     *  returns the data pointer. `prev` is the predecessor on the free list
+     *  (null if block is the head). */
+    function int allocFrom(Array block, Array prev, int need, int size) {
+        var Array result;
+        var int remaining;
+
+        let remaining = block[0] - need;
+        if (remaining < 3) {
+            // Not worth splitting: hand out the whole block and unlink it.
+            let need = block[0];
+            if (prev = null) {
+                let freeList = block[1];
+            } else {
+                let prev[1] = block[1];
+            }
+        } else {
+            // Split: shrink this free block and allocate from its tail.
+            let block[0] = remaining;
+            let block = block + remaining;     // allocate at the tail
+        }
+        let block[0] = need;                   // header: total words used
+        let result = block + 1;                // data area starts after header
+        return result;
     }
 
     /** De-allocates the given object (cast as an array) by making
      *  it available for future allocations. */
     function void deAlloc(Array o) {
-    }    
+        var Array block;
+        let block = o - 1;                      // recover the header word
+        // Prepend to the free list. block[0] already holds the total size.
+        let block[1] = freeList;
+        let freeList = block;
+        return;
+    }
 }

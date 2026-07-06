@@ -8,20 +8,52 @@
  */
 class Sys {
 
-    /** Performs all the initializations required by the OS. */
+    /** Performs all the initializations required by the OS, then runs the
+     *  user program by calling Main.main, and finally halts. The order of
+     *  the init calls matters: Memory must come first (everything allocates),
+     *  then Math, then the I/O libraries. */
     function void init() {
+        do Memory.init();
+        do Math.init();
+        do Screen.init();
+        do Output.init();
+        do Keyboard.init();
+        do Main.main();
+        do Sys.halt();
+        return;
     }
 
     /** Halts the program execution. */
     function void halt() {
+        while (true) {}
+        return;
     }
 
-    /** Waits approximately duration milliseconds and returns.  */
+    /** Waits approximately duration milliseconds and returns.
+     *  The inner bound is calibrated for the standard emulator clock; the
+     *  exact constant is machine-dependent, which is acceptable per spec. */
     function void wait(int duration) {
+        var int i, j;
+        if (duration < 0) {
+            do Sys.error(1);        // Duration must be positive
+        }
+        let i = 0;
+        while (i < duration) {
+            let j = 0;
+            while (j < 200) {       // busy inner loop ~ 1 ms per outer step
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        return;
     }
 
     /** Displays the given error code in the form "ERR<errorCode>",
      *  and halts the program's execution. */
     function void error(int errorCode) {
+        do Output.printString("ERR");
+        do Output.printInt(errorCode);
+        do Sys.halt();
+        return;
     }
 }

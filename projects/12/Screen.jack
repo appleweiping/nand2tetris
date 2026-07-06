@@ -6,38 +6,157 @@
 /**
  * A library of functions for displaying graphics on the screen.
  * The Hack physical screen consists of 512 rows (indexed 0..511, top to bottom)
- * of 256 pixels each (indexed 0..255, left to right). The top left pixel on 
+ * of 256 pixels each (indexed 0..255, left to right). The top left pixel on
  * the screen is indexed (0,0).
+ *
+ * Screen memory map: RAM[16384..24575], 8192 words. Pixel (col x, row y) lives
+ * in word 16384 + (y*32) + (x/16), bit (x % 16).
  */
 class Screen {
 
+    static boolean color;       // current drawing color (true=black)
+    static Array screen;        // base of screen memory
+    static Array twoToThe;      // bit masks 2^0..2^15
+
     /** Initializes the Screen. */
     function void init() {
+        var int i, v;
+        let screen = 16384;
+        let color = true;
+        let twoToThe = Array.new(16);
+        let i = 0;
+        let v = 1;
+        while (i < 16) {
+            let twoToThe[i] = v;
+            let v = v + v;
+            let i = i + 1;
+        }
+        return;
     }
 
     /** Erases the entire screen. */
     function void clearScreen() {
+        var int i;
+        let i = 0;
+        while (i < 8192) {
+            let screen[i] = 0;
+            let i = i + 1;
+        }
+        return;
     }
 
     /** Sets the current color, to be used for all subsequent drawXXX commands.
      *  Black is represented by true, white by false. */
     function void setColor(boolean b) {
+        let color = b;
+        return;
     }
 
     /** Draws the (x,y) pixel, using the current color. */
     function void drawPixel(int x, int y) {
+        var int addr, mask;
+        if ((x < 0) | (x > 511) | (y < 0) | (y > 255)) {
+            do Sys.error(7);        // Illegal pixel coordinates
+        }
+        let addr = (y * 32) + (x / 16);
+        let mask = twoToThe[x & 15];
+        if (color) {
+            let screen[addr] = screen[addr] | mask;
+        } else {
+            let screen[addr] = screen[addr] & (~mask);
+        }
+        return;
     }
 
     /** Draws a line from pixel (x1,y1) to pixel (x2,y2), using the current color. */
     function void drawLine(int x1, int y1, int x2, int y2) {
+        var int dx, dy, a, b, diff, sx, sy;
+
+        let dx = Math.abs(x2 - x1);
+        let dy = Math.abs(y2 - y1);
+
+        // Horizontal line: fast path (whole words at a time is possible, but
+        // pixel-by-pixel keeps it simple and correct).
+        if (dy = 0) {
+            do Screen.drawHorizontal(x1, x2, y1);
+            return;
+        }
+        // Vertical line.
+        if (dx = 0) {
+            do Screen.drawVertical(y1, y2, x1);
+            return;
+        }
+
+        // General diagonal via integer decision variable.
+        if (x1 < x2) { let sx = 1; } else { let sx = -1; }
+        if (y1 < y2) { let sy = 1; } else { let sy = -1; }
+        let a = 0;
+        let b = 0;
+        let diff = 0;
+        while ((~(a > dx)) & (~(b > dy))) {
+            do Screen.drawPixel(x1 + (a * sx), y1 + (b * sy));
+            if (diff < 0) {
+                let a = a + 1;
+                let diff = diff + dy;
+            } else {
+                let b = b + 1;
+                let diff = diff - dx;
+            }
+        }
+        return;
+    }
+
+    /** Draws a horizontal segment between columns x1 and x2 on row y. */
+    function void drawHorizontal(int x1, int x2, int y) {
+        var int tmp, x;
+        if (x1 > x2) { let tmp = x1; let x1 = x2; let x2 = tmp; }
+        let x = x1;
+        while (~(x > x2)) {
+            do Screen.drawPixel(x, y);
+            let x = x + 1;
+        }
+        return;
+    }
+
+    /** Draws a vertical segment between rows y1 and y2 on column x. */
+    function void drawVertical(int y1, int y2, int x) {
+        var int tmp, y;
+        if (y1 > y2) { let tmp = y1; let y1 = y2; let y2 = tmp; }
+        let y = y1;
+        while (~(y > y2)) {
+            do Screen.drawPixel(x, y);
+            let y = y + 1;
+        }
+        return;
     }
 
     /** Draws a filled rectangle whose top left corner is (x1, y1)
      * and bottom right corner is (x2,y2), using the current color. */
     function void drawRectangle(int x1, int y1, int x2, int y2) {
+        var int y;
+        if ((x1 > x2) | (y1 > y2)) {
+            do Sys.error(9);        // Illegal rectangle coordinates
+        }
+        let y = y1;
+        while (~(y > y2)) {
+            do Screen.drawHorizontal(x1, x2, y);
+            let y = y + 1;
+        }
+        return;
     }
 
     /** Draws a filled circle of radius r<=181 around (x,y), using the current color. */
     function void drawCircle(int x, int y, int r) {
+        var int dy, dx;
+        if (r > 181) {
+            do Sys.error(13);       // Illegal radius
+        }
+        let dy = -r;
+        while (~(dy > r)) {
+            let dx = Math.sqrt((r * r) - (dy * dy));
+            do Screen.drawHorizontal(x - dx, x + dx, y + dy);
+            let dy = dy + 1;
+        }
+        return;
     }
 }

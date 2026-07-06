@@ -1,0 +1,66 @@
+// Project 12 — original headless verification harness for the OS String class
+// (not from www.nand2tetris.org). File name: projects/12/StringVerify/Main.jack
+//
+// StringTest/Main.jack verifies String by drawing to the screen (needs the GUI).
+// This harness exercises the same String operations but pokes deterministic
+// results into low RAM so String can be graded headlessly in the VMEmulator.
+// See StringVerify.tst / StringVerify.cmp.
+//
+//   RAM[8000] = length after 5 appendChar                 expected 5
+//   RAM[8001] = charAt(2) of "abcde"                      expected 99  ('c')
+//   RAM[8002] = charAt(2) after setCharAt(2,'-')          expected 45  ('-')
+//   RAM[8003] = length after eraseLastChar                expected 4
+//   RAM[8004] = "456".intValue()                          expected 456
+//   RAM[8005] = "-32123".intValue()                       expected -32123
+//   RAM[8006] = setInt(12345) then intValue round-trip    expected 12345
+//   RAM[8007] = setInt(-32767) then intValue round-trip   expected -32767
+//   RAM[8008] = String.backSpace()                        expected 129
+//   RAM[8009] = String.newLine()                          expected 128
+//   RAM[8010] = String.doubleQuote()                      expected 34
+//   RAM[8011] = zero-capacity String allocated ok (len 0) expected 0
+
+class Main {
+    function void main() {
+        var String s, t, lit;
+
+        // --- appendChar / length / charAt / setCharAt / eraseLastChar ---
+        let s = String.new(6);
+        let s = s.appendChar(97);   // a
+        let s = s.appendChar(98);   // b
+        let s = s.appendChar(99);   // c
+        let s = s.appendChar(100);  // d
+        let s = s.appendChar(101);  // e
+        do Memory.poke(8000, s.length());          // 5
+        do Memory.poke(8001, s.charAt(2));         // 99
+        do s.setCharAt(2, 45);
+        do Memory.poke(8002, s.charAt(2));         // 45
+        do s.eraseLastChar();
+        do Memory.poke(8003, s.length());          // 4
+
+        // --- intValue on string literals ---
+        let lit = "456";
+        do Memory.poke(8004, lit.intValue());      // 456
+        let lit = "-32123";
+        do Memory.poke(8005, lit.intValue());      // -32123
+
+        // --- setInt round-trips (tests the recursive digit emitter) ---
+        let t = String.new(6);
+        do t.setInt(12345);
+        do Memory.poke(8006, t.intValue());        // 12345
+        do t.setInt(-32767);
+        do Memory.poke(8007, t.intValue());        // -32767
+
+        // --- character constants ---
+        do Memory.poke(8008, String.backSpace());  // 129
+        do Memory.poke(8009, String.newLine());    // 128
+        do Memory.poke(8010, String.doubleQuote());// 34
+
+        // --- zero-capacity string must be allocatable with length 0 ---
+        let s = String.new(0);
+        do Memory.poke(8011, s.length());          // 0
+        do s.dispose();
+        do t.dispose();
+
+        return;
+    }
+}
