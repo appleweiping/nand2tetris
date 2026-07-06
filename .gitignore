@@ -1,0 +1,24 @@
+# ── Nand2Tetris official tool binaries ─────────────────────────────────────
+# The Java tool suite (jars + compiled .class builtins) is NOT redistributed here.
+# Run  bash scripts/get_tools.sh  (or read tools/README.md) to download the
+# official suite from nand2tetris.org into tools/ before running any test script.
+tools/bin/
+tools/builtInChips/*.class
+tools/builtInVMCode/*.class
+tools/OS/*.class
+
+# ── Test outputs (regenerated every run) ───────────────────────────────────
+*.out
+
+# ── Editor / OS junk ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+.pytest_cache/
